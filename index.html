@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AgriIot · Smart Greenhouse</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- Loading Screen -->
+  <div id="loading-screen" class="loader-overlay">
+    <div class="loader-box">
+      <div class="loader-plant">🌿</div>
+      <h2 class="loader-title">AgriIot</h2>
+      <p id="loading-text" class="loader-sub">Waking up your greenhouse…</p>
+      <div class="loader-bar">
+        <div class="loader-bar-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="alert-container" class="toast-stack"></div>
+
+  <!-- APP -->
+  <div id="app" class="hidden">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-leaf">🌿</span>
+        <span class="brand-name">AgriIot</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#dashboard" class="nav-link active" data-section="dashboard">
+          <i class="fas fa-border-all"></i><span>Dashboard</span>
+        </a>
+        <a href="#sensors" class="nav-link" data-section="sensors">
+          <i class="fas fa-wave-square"></i><span>Sensors</span>
+        </a>
+        <a href="#actuators" class="nav-link" data-section="actuators">
+          <i class="fas fa-microchip"></i><span>Actuators</span>
+        </a>
+        <a href="#health" class="nav-link" data-section="health">
+          <i class="fas fa-heart-pulse"></i><span>Health</span>
+        </a>
+        <a href="#plants" class="nav-link" data-section="plants">
+          <i class="fas fa-seedling"></i><span>Plants</span>
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="conn-pill" id="firebase-chip">
+          <span class="conn-dot"></span>
+          <span class="conn-label">connecting…</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrap">
+
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-btn" id="menu-toggle" aria-label="Toggle menu">
+            <i class="fas fa-bars"></i>
+          </button>
+          <div>
+            <h1 class="page-title">Dashboard</h1>
+            <p class="page-sub">
+              <i class="fas fa-leaf"></i>
+              Active: <strong id="current-plant-label">Loading…</strong>
+            </p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="clock-chip">
+            <i class="far fa-clock"></i>
+            <span id="live-clock">—</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+
+        <!-- Hero Banner -->
+        <section class="hero-banner" id="dashboard">
+          <div class="hero-text">
+            <span class="hero-eyebrow">Real-Time Monitoring</span>
+            <h2 class="hero-heading">Your greenhouse,<br /><em>intelligently alive.</em></h2>
+            <p class="hero-desc">Track moisture, climate &amp; actuators — all synced live via Firebase.</p>
+          </div>
+          <div class="hero-pills">
+            <div class="hero-pill">
+              <i class="fas fa-wifi"></i>
+              <span id="hero-wifi">Wi-Fi: —</span>
+            </div>
+            <div class="hero-pill">
+              <i class="fas fa-cloud-arrow-up"></i>
+              <span id="hero-firebase">Firebase: —</span>
+            </div>
+            <div class="hero-pill">
+              <i class="far fa-clock"></i>
+              <span id="hero-time">Time: —</span>
+            </div>
+          </div>
+          <div class="hero-img-wrap">
+            <img src="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=500&q=80&auto=format&fit=crop"
+              alt="Greenhouse plants" class="hero-img" />
+          </div>
+        </section>
+
+        <!-- Sensor Cards -->
+        <section class="section" id="sensors">
+          <div class="section-head">
+            <h3 class="section-title"><span class="live-dot"></span> Live Sensors</h3>
+          </div>
+          <div class="sensor-grid">
+
+            <div class="sensor-card s-temp">
+              <div class="sensor-top">
+                <div class="sensor-ico"><i class="fas fa-thermometer-half"></i></div>
+                <span class="sensor-label">Temperature</span>
+              </div>
+              <div class="sensor-val"><span id="val-temp">—</span><small>°C</small></div>
+              <div class="sensor-bar-wrap">
+                <div class="sensor-bar" id="bar-temp"></div>
+              </div>
+            </div>
+
+            <div class="sensor-card s-moist">
+              <div class="sensor-top">
+                <div class="sensor-ico"><i class="fas fa-droplet"></i></div>
+                <span class="sensor-label">Soil Moisture</span>
+              </div>
+              <div class="sensor-val"><span id="val-soil">—</span><small>%</small></div>
+              <div class="sensor-bar-wrap">
+                <div class="sensor-bar" id="bar-soil"></div>
+              </div>
+            </div>
+
+            <div class="sensor-card s-light">
+              <div class="sensor-top">
+                <div class="sensor-ico"><i class="fas fa-sun"></i></div>
+                <span class="sensor-label">Light Level</span>
+              </div>
+              <div class="sensor-val"><span id="val-light">—</span><small>%</small></div>
+              <div class="sensor-bar-wrap">
+                <div class="sensor-bar" id="bar-light"></div>
+              </div>
+            </div>
+
+            <div class="sensor-card s-hours">
+              <div class="sensor-top">
+                <div class="sensor-ico"><i class="fas fa-clock-rotate-left"></i></div>
+                <span class="sensor-label">Daily Light Hours</span>
+              </div>
+              <div class="light-row">
+                <div class="light-stat">
+                  <span>Natural</span>
+                  <strong id="val-natural-light">—h</strong>
+                </div>
+                <div class="light-stat">
+                  <span>Supplemental</span>
+                  <strong id="val-supp-light">—h</strong>
+                </div>
+                <div class="light-stat highlight">
+                  <span>Total</span>
+                  <strong id="val-total-light">—h</strong>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- Actuators + Health row -->
+        <div class="two-col" id="actuators">
+
+          <!-- Actuators -->
+          <div class="card" id="actuators-card">
+            <div class="card-head">
+              <h4><i class="fas fa-microchip"></i> Actuators</h4>
+              <span class="card-sub">Current state</span>
+            </div>
+            <div class="act-grid">
+              <div class="act-item">
+                <div class="act-icon-wrap pump"><i class="fas fa-faucet-drip"></i></div>
+                <span class="act-name">Water Pump</span>
+                <span class="act-badge" id="act-pump">—</span>
+              </div>
+              <div class="act-item">
+                <div class="act-icon-wrap fan"><i class="fas fa-fan"></i></div>
+                <span class="act-name">Ventilation Fan</span>
+                <span class="act-badge" id="act-fan">—</span>
+              </div>
+              <div class="act-item">
+                <div class="act-icon-wrap led"><i class="fas fa-lightbulb"></i></div>
+                <span class="act-name">Grow Light LED</span>
+                <span class="act-badge" id="act-led">—</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- System Health -->
+          <div class="card" id="health">
+            <div class="card-head">
+              <h4><i class="fas fa-heart-pulse"></i> System Health</h4>
+              <span class="card-sub">Connectivity</span>
+            </div>
+            <div class="health-list">
+              <div class="health-row">
+                <div class="health-icon-wrap"><i class="fas fa-wifi"></i></div>
+                <div class="health-info">
+                  <strong>Wi-Fi</strong>
+                  <small id="wifi-detail">—</small>
+                </div>
+                <span class="badge" id="sts-wifi">—</span>
+              </div>
+              <div class="health-row">
+                <div class="health-icon-wrap"><i class="fas fa-fire"></i></div>
+                <div class="health-info">
+                  <strong>Firebase</strong>
+                  <small id="firebase-detail">—</small>
+                </div>
+                <span class="badge" id="sts-firebase">—</span>
+              </div>
+              <div class="health-row">
+                <div class="health-icon-wrap"><i class="far fa-clock"></i></div>
+                <div class="health-info">
+                  <strong>Time Sync</strong>
+                  <small id="time-detail">—</small>
+                </div>
+                <span class="badge" id="sts-time">—</span>
+              </div>
+              <div class="health-row">
+                <div class="health-icon-wrap"><i class="fas fa-microchip"></i></div>
+                <div class="health-info">
+                  <strong>DHT Sensor</strong>
+                  <small id="dht-detail">—</small>
+                </div>
+                <span class="badge" id="sts-dht">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Diagnostics + Plant Manager -->
+        <div class="two-col">
+
+          <!-- Diagnostics -->
+          <div class="card">
+            <div class="card-head">
+              <h4><i class="fas fa-triangle-exclamation"></i> Diagnostics</h4>
+            </div>
+            <div class="diag-list">
+              <div class="diag-row"><span><i class="fas fa-wifi"></i> Wi-Fi error</span><strong id="err-wifi">—</strong>
+              </div>
+              <div class="diag-row"><span><i class="fas fa-fire"></i> Firebase error</span><strong
+                  id="err-firebase">—</strong></div>
+              <div class="diag-row"><span><i class="far fa-clock"></i> Time error</span><strong id="err-time">—</strong>
+              </div>
+              <div class="diag-row"><span><i class="fas fa-microchip"></i> DHT error</span><strong
+                  id="err-dht">—</strong></div>
+              <div class="diag-row"><span><i class="fas fa-bell"></i> Active alert</span><strong
+                  id="err-alert">—</strong></div>
+            </div>
+          </div>
+
+          <!-- Plant Profile Manager -->
+          <div class="card" id="plants">
+            <div class="card-head">
+              <h4><i class="fas fa-seedling"></i> Plant Profiles</h4>
+              <span class="card-sub">Smart thresholds</span>
+            </div>
+            <div class="plant-mgr">
+              <div class="select-row">
+                <select id="plant-select" class="field-input"></select>
+                <button id="btn-set-plant" class="btn btn-primary">
+                  <i class="fas fa-circle-check"></i> Set Active
+                </button>
+              </div>
+
+              <div class="divider"><span>Add New Plant</span></div>
+
+              <div class="plant-form">
+                <input type="text" id="new-name" placeholder="Plant name (e.g., Basil)" class="field-input full" />
+                <div class="input-pair">
+                  <input type="number" id="new-temp-min" placeholder="Temp min °C" class="field-input" />
+                  <input type="number" id="new-temp-max" placeholder="Temp max °C" class="field-input" />
+                </div>
+                <div class="input-pair">
+                  <input type="number" id="new-moi-min" placeholder="Moisture min %" class="field-input" />
+                  <input type="number" id="new-moi-max" placeholder="Moisture max %" class="field-input" />
+                </div>
+                <div class="input-pair">
+                  <input type="number" id="new-light-hours-min" placeholder="Light min h" class="field-input" />
+                  <input type="number" id="new-light-hours-max" placeholder="Light max h" class="field-input" />
+                </div>
+                <div class="btn-row">
+                  <button id="btn-add-plant" class="btn btn-green">
+                    <i class="fas fa-plus-circle"></i> Add Plant
+                  </button>
+                  <button id="btn-delete-plant" class="btn btn-danger">
+                    <i class="fas fa-trash-alt"></i> Delete
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
