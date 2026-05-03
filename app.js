@@ -21,7 +21,10 @@ try {
 // ── Listeners ─────────────────────────────────────────────
 function startListeners() {
   console.log("Starting Firebase listeners...");
-  if (!db) return;
+  if (!db) {
+    console.log("db",db)
+    return;
+  };
 
   db.ref(".info/connected").on("value", (snap) => {
     const connected = !!snap.val();
